@@ -65,8 +65,12 @@ local function getWindowUnderMouse()
             pos.y >= bounds.Y and pos.y <= bounds.Y + bounds.Height
 
         local ownerPID = windowInfo.kCGWindowOwnerPID
-        local isNotificationCenter =
-            windowInfo.kCGWindowOwnerName == "Notification Center"
+        -- The displayed owner name is localised (for example, "Notification
+        -- Centre"), so identify notification windows by the app's bundle ID.
+        local ownerApp = isUnderMouse and ownerPID and
+            hs.application.applicationForPID(ownerPID)
+        local isNotificationCenter = ownerApp and
+            ownerApp:bundleID() == "com.apple.notificationcenterui"
         local isInteractiveLayer = windowLayer >= 0 and
             ((windowLayer <= unverifiedWindowLayerLimit and
                 not isNotificationCenter) or
